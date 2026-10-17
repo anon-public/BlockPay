@@ -1,0 +1,41 @@
+import os
+import json
+
+
+class BaseDB:
+    def __init__(self):
+        self.basepath = os.path.dirname(os.path.abspath(__file__))
+        self.filepath = os.path.join(self.basepath, self.filename)
+
+    def read(self):
+        if not os.path.exists(self.filepath):
+            print(f'File {self.filepath} is not available')
+            return False
+
+        with open(self.filepath, 'r') as file:
+            r = file.readline()
+        if len(r) > 0:
+            data  = json.loads(r)  
+        else:
+            data = []
+        return data
+
+    def write(self, item):
+        data = self.read()
+        if data:
+            data = data + item
+        else:
+            data = item
+
+        with open(self.filepath, 'w') as file:
+            file .write(json.dumps(data))
+
+class BlockchainDB(BaseDB):
+    def __init__(self):
+        self.filename = 'Blockchain'
+        super().__init__()
+
+    def lastBlock(self):
+        data = self.read()
+        if data:
+            return data[-1]
