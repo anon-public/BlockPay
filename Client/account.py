@@ -26,12 +26,12 @@ class account:
             compressKey = b'\x03' + Xpoint.num.to_bytes(32, 'big')
 
         Hash160 = hash160(compressKey)
-        main_pref = b'x00'
+        main_pref = b'\x00'
 
-        new_address = main_pref + Hash160
+        final_address = main_pref + Hash160
 
-        checkSum = Hash256(new_address)[:4]
-        final_address = new_address + checkSum
+        checkSum = Hash256(final_address)[:4]
+        final_address = final_address + checkSum
 
         BASE58_ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
         count = 0

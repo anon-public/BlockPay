@@ -5,6 +5,7 @@ from Backend.core.Block import Block
 from Backend.core.BlockHeader import BlockHeader
 from Backend.util.util import Hash256
 from Backend.core.DB.DB import BlockchainDB
+from Backend.core.Tx import CoinBaseTx
 
 import time
 
@@ -34,12 +35,15 @@ class Blockchain:
 
     def addblock(self, BlockHg, prevBlockHash):
         timestamp = int(time.time())
-        Transaction = f'ABC sent {BlockHg} Bitcoins to DEF'
-        merkleroot = Hash256(Transaction.encode()).hex()
-        bits = '11011101'
+        
+        coinbaseins = CoinBaseTx(BlockHg)
+        coinBaseTx = coinbaseins.CoinBaseTrasaction()
+
+        merkleroot = ''
+        bits = 'ffff001f'
         Blockheader = BlockHeader(VERSION, prevBlockHash, merkleroot, timestamp,bits)
         Blockheader.mine()
-        self.write_DB([Block(BlockHg, 1 , Blockheader.__dict__,1, Transaction).__dict__])
+        self.write_DB([Block(BlockHg, 1 , Blockheader.__dict__,1, coinBaseTx.to_dict()).__dict__])
 
     def main(self):
         while True:

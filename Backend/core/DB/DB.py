@@ -28,7 +28,7 @@ class BaseDB:
             data = item
 
         with open(self.filepath, 'w') as file:
-            file .write(json.dumps(data))
+            file.write(json.dumps(data))
 
 class BlockchainDB(BaseDB):
     def __init__(self):
