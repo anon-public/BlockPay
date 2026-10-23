@@ -15,7 +15,7 @@ VERSION = 1
 
 class Blockchain:
     def __init__(self):
-        self.GenesisBlock()
+        pass
 
     def write_DB(self, block):
         blockchainDB = BlockchainDB()
@@ -39,13 +39,19 @@ class Blockchain:
         coinbaseins = CoinBaseTx(BlockHg)
         coinBaseTx = coinbaseins.CoinBaseTrasaction()
 
-        merkleroot = ''
+        merkleroot = coinBaseTx.TXID
         bits = 'ffff001f'
         Blockheader = BlockHeader(VERSION, prevBlockHash, merkleroot, timestamp,bits)
         Blockheader.mine()
+        print(f'Block {BlockHg} mined sucessfully with nonce value of {Blockheader.nonce}')
         self.write_DB([Block(BlockHg, 1 , Blockheader.__dict__,1, coinBaseTx.to_dict()).__dict__])
 
     def main(self):
+        lastBlock = self.fetch_DB()
+        if lastBlock is None:
+            self.GenesisBlock()
+
+
         while True:
             lastBlock = self.fetch_DB()
             BlockHg = lastBlock["hg"] + 1

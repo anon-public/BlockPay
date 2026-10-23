@@ -1,5 +1,5 @@
 from Backend.core.Script import Script
-from Backend.util.util import little_Endian, bytes_needed, Decode_Base58, Little_to_int
+from Backend.util.util import little_Endian, bytes_needed, Decode_Base58, Little_to_int,encode_varint,Hash256
 
 Zero_Hash = b'\0' * 32
 Reward = 30
@@ -24,8 +24,10 @@ class CoinBaseTx: # Created by miner for Block  mining rewards
         tar_hash160 = Decode_Base58(Miner_Address)
         tar_script = Script.p2pkh_script(tar_hash160)
         txs_out.append(TxOut(amt = tar_amt, script_publickey=tar_script))
+        CoinBaseTx = Tx(1, txs_inp,txs_out, 0)
+        CoinBaseTx.TXID = CoinBaseTx.id()
 
-        return Tx(1, txs_inp, txs_out, 0)
+        return CoinBaseTx
 
 
 class Tx:
@@ -34,6 +36,24 @@ class Tx:
         self.tx_inp = tx_inp    # Use Bitcoins
         self.tx_out = tx_out    # Send Bitcoins 
         self.lockTime = lockTime   # Predefines time to put transaction until block is mined
+
+
+    def serialize(self):
+        result = little_Endian(self.version, 4)
+        result += encode_varint(len(self.tx_inp))
+
+        for tx_in in self.tx_inp:
+            result += tx_in.serialize()
+
+        result += encode_varint(len(self.tx_out))
+
+        for tx_ot in self.tx_out:
+            result += tx_ot.serialize()
+
+        result += little_Endian(self.lockTime, 4)
+
+        return result
+
 
     def is_coinbase(self):
         if len(self.tx_inp) != 1:
@@ -46,6 +66,13 @@ class Tx:
         if first_inp.prev_index != 0xFFFFFFFF:
             return False
         return True
+
+    def Hash(self):
+        return Hash256(self.serialize())[::-1]
+
+    def id(self):
+        return self.Hash().hex()
+
 
     def to_dict(self):
         if self.is_coinbase():
@@ -73,9 +100,24 @@ class TxIn:
             self.script_sig = Script()
         else:
             self.script_sig = script_sig
+
+
+
+    def serialize(self):
+        result = self.prev_tx[::-1]
+        result += little_Endian(self.prev_index, 4)
+        result += self.script_sig.serialize()
+        result += little_Endian(self.sequence, 4)
+        return result
         
 
 class TxOut:
     def __init__(self, amt, script_publickey):
         self.amt  = amt
         self.script_publickey = script_publickey
+
+
+    def serialize(self):
+        result = little_Endian(self.amt, 8)
+        result += self.script_publickey.serialize()
+        return result

@@ -40,3 +40,16 @@ def Decode_Base58(s):
         return ValueError(f'Address Not Correct {checkSum} {Hash256(combined[:-4][:4])}')
     
     return combined[1:21] 
+
+def encode_varint(i):
+    """encodes an integer as a varint"""
+    if i < 0xFD:
+        return bytes([i])
+    elif i < 0x10000:
+        return b"\xfd" + Little_to_int(i, 2)
+    elif i < 0x100000000:
+        return b"\xfe" + Little_to_int(i, 4)
+    elif i < 0x10000000000000000:
+        return b"\xff" + Little_to_int(i, 8)
+    else:
+        raise ValueError("integer too large: {}".format(i))
