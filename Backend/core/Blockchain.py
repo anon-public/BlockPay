@@ -6,22 +6,26 @@ from Backend.core.BlockHeader import BlockHeader
 from Backend.util.util import Hash256
 from Backend.core.DB.DB import BlockchainDB
 from Backend.core.Tx import CoinBaseTx
+from Frontend.run import main
 
 import time
+from multiprocessing import Process, Manager
 
 Zero_Hash = '0' * 64
 VERSION = 1
 
 
 class Blockchain:
-    def __init__(self):
-        pass
+    def __init__(self, utxos, MemPool):
+        self.utxos = utxos
+        self.MemPool = MemPool
 
     def write_DB(self, block):
         blockchainDB = BlockchainDB()
         blockchainDB.write(block)
 
-
+    def store_utxos_incache(self, Transactions):
+        self.utxos[Transactions.TXID] = Transactions
 
     def fetch_DB(self):
         blockchainDB = BlockchainDB()
@@ -43,6 +47,7 @@ class Blockchain:
         bits = 'ffff001f'
         Blockheader = BlockHeader(VERSION, prevBlockHash, merkleroot, timestamp,bits)
         Blockheader.mine()
+        self.store_utxos_incache(coinBaseTx)
         print(f'Block {BlockHg} mined sucessfully with nonce value of {Blockheader.nonce}')
         self.write_DB([Block(BlockHg, 1 , Blockheader.__dict__,1, coinBaseTx.to_dict()).__dict__])
 
@@ -61,6 +66,13 @@ class Blockchain:
 
 
 if __name__ == '__main__':
-    blockchain = Blockchain()
-    blockchain.main()
+    with Manager() as manager:
+        utxos = manager.dict()
+        MemPool = manager.dict()
+        web = Process(target=main,args=(utxos,MemPool))
+        web.start()
+
+        blockchain = Blockchain(utxos,MemPool)
+        blockchain.main()
+
      

@@ -23,14 +23,14 @@ class SendBTC:
     def getPrivateKey(self):
         Allaccounts = AccountDB().read()
         for account in Allaccounts:
-            if account['PublicAddress'] == self.FromPublicAddress:
-                return account['privateKey']
+            if account['Public_Address'] == self.FromPublicAddress:
+                return account['privatekey']
 
     def prepTxIn(self):
         TxIns = []
         self.Total = 0
 
-        self.FromAddress_script_pubkey = self.script_pubkey(self.FromPublicAddress)
+        self.FromAddress_script_pubkey = self.script_publickey(self.FromPublicAddress)
         self.PubHash = self.FromAddress_script_pubkey.cmds[2]
 
         newutxos = []
@@ -46,7 +46,7 @@ class SendBTC:
                 TxObj = newutxos[Txbyte]
 
             for index,txout in enumerate(TxObj.tx_out):
-                if txout.script_pubkey.cmds[2] == self.PubHash:
+                if txout.script_publickey.cmds[2] == self.PubHash:
                     self.Total += txout.amt
                     prev_tx = bytes.fromhex(TxObj.id())
                     TxIns.append(TxIn(prev_tx,index))
@@ -65,13 +65,13 @@ class SendBTC:
         to_script_publickey =  self.script_publickey(self.toacc)
         TxOuts.append(TxOut(self.amt, to_script_publickey))
 
-        self.fee = self.COIN
+        self.fee = 1000
         self.changeamt = self.Total - self.amt - self.fee
 
         TxOuts.append(TxOut(self.changeamt, self.FromAddress_script_pubkey))
         return TxOuts
 
-    def SigIn(self):
+    def SignIn(self):
         secret = self.getPrivateKey()
         priv = PrivateKey(secret= secret)
 
@@ -86,5 +86,9 @@ class SendBTC:
         if self.isBalanceEnought:
             self.TxOuts = self.prepTxOut()
             self.TxObj  = Tx(1, self.TxIns, self.TxOuts, 0)
-            self.SigIn()
+            self.TxObj.TXID = self.TxObj.id()
+            self.SignIn()
+            return self.TxObj
+
+
         return False

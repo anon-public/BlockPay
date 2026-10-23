@@ -4,8 +4,8 @@ from Backend.util.util import little_Endian, bytes_needed, Decode_Base58, Little
 Zero_Hash = b'\0' * 32
 Reward = 30
 
-Private_Key = '16344080726543923056887828493104217128856857017452565420625312169834157753006'
-Miner_Address = '1NT4u1tRZsndh26nc58eKbDZ3S7qEv2iMS'
+Private_Key = '98336546761096846005941265186865684939285978290703428440780084325998657990615'
+Miner_Address = '1CNwjrUpbVxV1jn6KPxdRGdPdykDU5uWiG'
 SIGN_HASH = 1
 class CoinBaseTx: # Created by miner for Block  mining rewards
     def __init__(self, Hg):
@@ -78,11 +78,17 @@ class Tx:
     def sign_input(self, input_index,private_key, script_pubKey):
         z = self.sign_hash(input_index, script_pubKey)
         der = private_key.sign(z).der()
-        sig = der + SIGN_HASH.to_bytes(1, 'big')
+        sig = der + b'\x01'        
+        # SIGN_HASH.to_bytes(1, 'big')
         sec = private_key.point.sec()
-        self.tx_inp[input_index].script_sig = Script(sig,sec)
-        
+        self.tx_inp[input_index].script_sig = Script([sig,sec])
 
+        
+    def verify_input(self, input_index, script_pubKey):
+        tx_inp = self.tx_inp[input_index]
+        z = self.sign_hash(input_index, script_pubKey)
+        combined = tx_inp.script_sig + script_pubKey
+        return combined.evaluate(z)
 
 
     def is_coinbase(self):

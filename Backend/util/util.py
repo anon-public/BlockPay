@@ -27,17 +27,21 @@ def Little_to_int(b):
 
 
 def Decode_Base58(s):
+    s = str(s).strip()
     num = 0
 
     for c in s:
-        num *= 58
-        num += BASE58_ALPHABET.index(c)
 
+        try:
+            num *= 58
+            num += BASE58_ALPHABET.index(c)
+        except ValueError:
+            raise ValueError(f"ILLEGAL CHARACTER: '{c}' is not allowed in Base58. Full string passed was: '{s}'")
     combined = num.to_bytes(25, byteorder= 'big')
     checkSum = combined[21:]
 
     if Hash256(combined[:21])[:4] != checkSum:
-        return ValueError(f'Address Not Correct {checkSum} {Hash256(combined[:-4][:4])}')
+        return ValueError(f'Address Not Correct {checkSum} {Hash256(combined[:21][:4])}')
     
     return combined[1:21] 
 
