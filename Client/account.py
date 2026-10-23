@@ -6,7 +6,7 @@ sys.path.append('/BlockChain_Project')
 from Backend.util.util import hash160
 from Backend.util.util import Hash256
 from Backend.core.EllepticCurve.EllepticCurve import Sha256Point
-
+from Backend.core.DB.DB import AccountDB
 
 class account:
     def createKeys(self):
@@ -15,8 +15,8 @@ class account:
 
         G = Sha256Point(Gx,Gy)
 
-        privatekey = secrets.randbits(256)
-        unCompPublicKey = privatekey * G     #To get Gx and Gy
+        self.privatekey = secrets.randbits(256)
+        unCompPublicKey = self.privatekey * G     #To get Gx and Gy
         Xpoint  = unCompPublicKey.x
         Ypoint = unCompPublicKey.y
 
@@ -52,10 +52,11 @@ class account:
             num, mod = divmod(num, 58)
             result = BASE58_ALPHABET[mod] + result
 
-        Public_Address = pref + result
-        print(privatekey)
-        print(Public_Address)
+        self.Public_Address = pref + result
+        print(self.privatekey)
+        print(self.Public_Address)
 
 if __name__ == '__main__':
     acc = account()
     acc.createKeys()
+    AccountDB().write([acc.__dict__])

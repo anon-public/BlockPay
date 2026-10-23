@@ -6,7 +6,7 @@ Reward = 30
 
 Private_Key = '16344080726543923056887828493104217128856857017452565420625312169834157753006'
 Miner_Address = '1NT4u1tRZsndh26nc58eKbDZ3S7qEv2iMS'
-
+SIGN_HASH = 1
 class CoinBaseTx: # Created by miner for Block  mining rewards
     def __init__(self, Hg):
         self.BlgHgLittle = little_Endian(Hg, bytes_needed(Hg))
@@ -53,6 +53,36 @@ class Tx:
         result += little_Endian(self.lockTime, 4)
 
         return result
+
+    def sign_hash(self,input_index, script_pubKey):
+        s = little_Endian(self.version, 4)
+        s += encode_varint(len(self.tx_inp))
+
+
+        for i,tx_in in enumerate(self.tx_inp):
+            if i == input_index:
+                s += TxIn(tx_in.prev_tx, tx_in.prev_index, script_pubKey).serialize()
+            else:
+                 s += TxIn(tx_in.prev_tx, tx_in.prev_index).serialize()
+
+        s += encode_varint(len(self.tx_out))
+
+        for tx_out in self.tx_out:
+            s += tx_out.serialize()
+        s += little_Endian(self.lockTime, 4)
+        s += little_Endian(SIGN_HASH, 4)
+        h256 = Hash256(s)
+        return int.from_bytes(h256, 'big')
+    
+
+    def sign_input(self, input_index,private_key, script_pubKey):
+        z = self.sign_hash(input_index, script_pubKey)
+        der = private_key.sign(z).der()
+        sig = der + SIGN_HASH.to_bytes(1, 'big')
+        sec = private_key.point.sec()
+        self.tx_inp[input_index].script_sig = Script(sig,sec)
+        
+
 
 
     def is_coinbase(self):
@@ -109,7 +139,10 @@ class TxIn:
         result += self.script_sig.serialize()
         result += little_Endian(self.sequence, 4)
         return result
-        
+
+
+
+
 
 class TxOut:
     def __init__(self, amt, script_publickey):
