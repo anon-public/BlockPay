@@ -1,4 +1,4 @@
-from Backend.util.util import Hash256,little_Endian
+from Backend.util.util import Hash256,little_Endian,Little_to_int
 
 
 class BlockHeader:
@@ -15,7 +15,7 @@ class BlockHeader:
         self.blockHash = target + 1
 
         while self.blockHash > target:
-                self.blockHash = little_Endian(Hash256(
+                self.blockHash = Little_to_int(Hash256(
                     little_Endian(self.version, 4)
                     + bytes.fromhex(self.prevBlockHash)[::-1]
                     + bytes.fromhex(self.merkleroot)
