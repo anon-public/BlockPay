@@ -3,7 +3,7 @@ sys.path.append('G:\\BlockChain_Project')
 
 from Backend.core.Block import Block
 from Backend.core.BlockHeader import BlockHeader
-from Backend.util.util import Hash256,merkleroot
+from Backend.util.util import Hash256,merkle_root,target_to_bits
 from Backend.core.DB.DB import BlockchainDB
 from Backend.core.Tx import CoinBaseTx
 from Frontend.run import main
@@ -14,12 +14,14 @@ from multiprocessing import Process, Manager
 
 Zero_Hash = '0' * 64
 VERSION = 1
-
+INITIAL_TARGET = 0x0000FFFF00000000000000000000000000000000000000000000000000000000
 
 class Blockchain:
     def __init__(self, utxos, MemPool):
         self.utxos = utxos
         self.MemPool = MemPool
+        self.current_target = INITIAL_TARGET
+        self.bits = target_to_bits(INITIAL_TARGET)
 
     def write_DB(self, block):
         blockchainDB = BlockchainDB()
@@ -32,7 +34,7 @@ class Blockchain:
 
 
     def remove_spent_transactions(self):
-        for txid_index in self.remove_spent_transactions:
+        for txid_index in self.spent_transactions_list:
             if txid_index[0].hex() in self.utxos:
                 if len(self.utxos[txid_index[0].hex()].tx_out) < 2:
                     print(f'Transaction Deleted: {txid_index[0].hex()}')
@@ -43,24 +45,25 @@ class Blockchain:
 
 
     def read_transactions_from_mempool(self):
+
+        self.BlockSize = 80
         self.TXID = []
         self.addTransactionsInBlock = []
-        self.remove_spent_transactions = []
+        self.spent_transactions_list = []
 
         for tx in self.MemPool:
             self.TXID.append(bytes.fromhex(tx))
             self.addTransactionsInBlock.append(self.MemPool[tx])
+            self.BlockSize += len(self.MemPool[tx].serialize())
+
 
             for spent in self.MemPool[tx].tx_inp:
-                self.remove_spent_transactions.append([spent.prev_tx, spent.prev_index])
+                self.spent_transactions_list.append([spent.prev_tx, spent.prev_index])
 
     def remove_transactions_from_mempool(self):
         for tx in self.TXID:
             if tx.hex() in self.MemPool:
                 del self.MemPool[tx.hex()]
-
-
-
 
     def fetch_DB(self):
         blockchainDB = BlockchainDB()
@@ -77,32 +80,47 @@ class Blockchain:
         for tx in self.addTransactionsInBlock:
             self.TxJson.append(tx.to_dict())
 
+    def claculate_fee(self):
+        self.input_amt = 0
+        self.output_amt = 0
+
+        for Txid_index in self.spent_transactions_list:
+            if Txid_index[0].hex() in self.utxos:
+                self.input_amt += self.utxos[Txid_index[0].hex()].tx_out[Txid_index[1]].amt
+
+        for tx in self.addTransactionsInBlock:
+            for tx_out in tx.tx_out:
+                self.output_amt += tx_out.amt
+
+        self.fee = self.input_amt - self.output_amt
 
     def addblock(self, BlockHg, prevBlockHash):
 
         self.read_transactions_from_mempool()
-
+        self.claculate_fee()
         timestamp = int(time.time())
         
         coinbaseins = CoinBaseTx(BlockHg)
         coinBaseTx = coinbaseins.CoinBaseTrasaction()
+        self.BlockSize += len(coinBaseTx.serialize())
 
-        self.TXID.insert(0, bytes.fromhex(self.TXID))
+        coinBaseTx.tx_out[0].amt = coinBaseTx.tx_out[0].amt + self.fee
+
+        self.TXID.insert(0, bytes.fromhex(coinBaseTx.id()))
         self.addTransactionsInBlock.insert(0, coinBaseTx)
 
 
-        merkleroot = merkleroot(self.TXID)[::-1].hex()
-        bits = 'ffff001f'
-        Blockheader = BlockHeader(VERSION, prevBlockHash, merkleroot, timestamp,bits)
-        Blockheader.mine()
+        merkleroot = merkle_root(self.TXID)[::-1].hex()
+        Blockheader = BlockHeader(VERSION, prevBlockHash, merkleroot, timestamp,self.bits)
+        Blockheader.mine(self.current_target)
 
         self.remove_spent_transactions()
-        self.read_transactions_from_mempool
+        self.remove_transactions_from_mempool()
         self.store_utxos_incache()
         self.convert_to_JSON()
 
         print(f'Block {BlockHg} mined sucessfully with nonce value of {Blockheader.nonce}')
-        self.write_DB([Block(BlockHg, 1 , Blockheader.__dict__,1, self.TxJson).__dict__])
+        self.write_DB([Block(BlockHg, self.BlockSize , Blockheader.__dict__,1, self.TxJson).__dict__])
 
     def main(self):
         lastBlock = self.fetch_DB()

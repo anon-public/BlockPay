@@ -1,4 +1,4 @@
-from Backend.util.util import Hash256
+from Backend.util.util import Hash256,little_Endian
 
 
 class BlockHeader:
@@ -11,11 +11,23 @@ class BlockHeader:
         self.nonce = 0
         self.blockHash = ''
 
-    def mine(self):
-        while(self.blockHash[0:4]) != '0000':
-            self.blockHash = Hash256((str(self.version) + self.prevBlockHash + self.merkleroot + str(self.timestamp) + 
-                                      self.bits + str(self.nonce)).encode()).hex()
-            self.nonce += 1
-        print(f" Mining Started {self.nonce}", end='\r')
+    def mine(self, target):
+        self.blockHash = target + 1
+
+        while self.blockHash > target:
+                self.blockHash = little_Endian(Hash256(
+                    little_Endian(self.version, 4)
+                    + bytes.fromhex(self.prevBlockHash)[::-1]
+                    + bytes.fromhex(self.merkleroot)
+                    + little_Endian(self.timestamp, 4)
+                    + self.bits
+                    + little_Endian(self.nonce, 4)
+                )
+            )
+                self.nonce += 1
+                print(f" Mining Started {self.nonce}", end='\r')
+
+        self.blockHash = little_Endian(self.blockHash, 32).hex()[::-1]
+        self.bits = self.bits.hex()
 
 
