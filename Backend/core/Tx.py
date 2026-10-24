@@ -111,15 +111,36 @@ class Tx:
 
 
     def to_dict(self):
-        if self.is_coinbase():
-            self.tx_inp[0].prev_tx = self.tx_inp[0].prev_tx.hex()
-            self.tx_inp[0].script_sig.cmds[0] = Little_to_int(self.tx_inp[0].script_sig.cmds[0])
-            self.tx_inp[0].script_sig = self.tx_inp[0].script_sig.__dict__
-            self.tx_inp[0] = self.tx_inp[0].__dict__
 
-        self.tx_out[0].script_publickey.cmds[2] = (self.tx_out[0].script_publickey.cmds[2].hex())
-        self.tx_out[0].script_publickey = self.tx_out[0].script_publickey.__dict__
-        self.tx_out[0] = self.tx_out[0].__dict__
+        for tx_index, tx_in in enumerate(self.tx_inp):
+            if self.is_coinbase():
+                tx_in.script_sig.cmds[0] = Little_to_int(tx_in.script_sig.cmds[0])
+
+            tx_in.prev_tx = tx_in.prev_tx.hex()
+
+            for index, cmd in enumerate(tx_in.script_sig.cmds):
+                if isinstance(cmd, bytes):
+                    tx_in.script_sig.cmds[index] = cmd.hex()
+
+            tx_in.script_sig = tx_in.script_sig.__dict__
+            self.tx_inp[tx_index] = tx_in.__dict__
+
+
+
+        for index, tx_ot in enumerate(self.tx_out):
+            tx_ot.script_publickey.cmds[2] = tx_ot.script_publickey.cmds[2].hex()
+            tx_ot.script_publickey = tx_ot.script_publickey.__dict__
+            self.tx_out[index] = tx_ot.__dict__
+
+        # if self.is_coinbase():
+        #     self.tx_inp[0].prev_tx = self.tx_inp[0].prev_tx.hex()
+        #     self.tx_inp[0].script_sig.cmds[0] = Little_to_int(self.tx_inp[0].script_sig.cmds[0])
+        #     self.tx_inp[0].script_sig = self.tx_inp[0].script_sig.__dict__
+        #     self.tx_inp[0] = self.tx_inp[0].__dict__
+
+        # self.tx_out[0].script_publickey.cmds[2] = (self.tx_out[0].script_publickey.cmds[2].hex())
+        # self.tx_out[0].script_publickey = self.tx_out[0].script_publickey.__dict__
+        # self.tx_out[0] = self.tx_out[0].__dict__
 
         return self.__dict__
 
