@@ -25,16 +25,40 @@ class Blockchain:
         blockchainDB = BlockchainDB()
         blockchainDB.write(block)
 
-    def store_utxos_incache(self, Transactions):
-        self.utxos[Transactions.TXID] = Transactions
+    def store_utxos_incache(self):
+        for tx in self.addTransactionsInBlock:
+            print(f'Transaction Added: {tx.TXID}')
+            self.utxos[tx.TXID] = tx
+
+
+    def remove_spent_transactions(self):
+        for txid_index in self.remove_spent_transactions:
+            if txid_index[0].hex() in self.utxos:
+                if len(self.utxos[txid_index[0].hex()].tx_out) < 2:
+                    print(f'Transaction Deleted: {txid_index[0].hex()}')
+                    del self.utxos[txid_index[0].hex()]
+                else:
+                    prev_tran = self.utxos[txid_index[0].hex()]
+                    self.utxos[txid_index[0].hex()] = prev_tran.tx_out.pop(txid_index[1])
+
 
     def read_transactions_from_mempool(self):
         self.TXID = []
         self.addTransactionsInBlock = []
+        self.remove_spent_transactions = []
 
         for tx in self.MemPool:
             self.TXID.append(bytes.fromhex(tx))
             self.addTransactionsInBlock.append(self.MemPool[tx])
+
+            for spent in self.MemPool[tx].tx_inp:
+                self.remove_spent_transactions.append([spent.prev_tx, spent.prev_index])
+
+    def remove_transactions_from_mempool(self):
+        for tx in self.TXID:
+            if tx.hex() in self.MemPool:
+                del self.MemPool[tx.hex()]
+
 
 
 
@@ -71,7 +95,10 @@ class Blockchain:
         bits = 'ffff001f'
         Blockheader = BlockHeader(VERSION, prevBlockHash, merkleroot, timestamp,bits)
         Blockheader.mine()
-        self.store_utxos_incache(coinBaseTx)
+
+        self.remove_spent_transactions()
+        self.read_transactions_from_mempool
+        self.store_utxos_incache()
         self.convert_to_JSON()
 
         print(f'Block {BlockHg} mined sucessfully with nonce value of {Blockheader.nonce}')
