@@ -1,36 +1,38 @@
-from flask import Flask, render_template, request
+from flask import Flask, request, jsonify
 from Client.SendBTC import SendBTC
-from Backend.core.Tx import Tx
 
 app = Flask(__name__)
+@app.route("/api/wallet", methods=["POST"])
+def api_wallet():
+    data = request.get_json(force=True)
+    fromAddress = data.get("fromAddress")
+    toAddress = data.get("toAddress")
+    Amount = int(data.get("Amount", 0))
 
+    sendCoin = SendBTC(fromAddress, toAddress, Amount, UTXOS)
+    TxObj = sendCoin.PrepTransaction()
 
-@app.route("/", methods=["GET", "POST"])
-def wallet():
-    message = ""
-    if request.method == "POST":
-        FromAddress = request.form.get("fromacc")
-        ToAddress = request.form.get("toacc")
-        Amount = request.form.get("amt", type=int)
-        sendCoin = SendBTC(FromAddress, ToAddress, Amount, UTXOS)
-        TxObj = sendCoin.PrepTransaction()
+    if not TxObj:
+        return jsonify({"ok": False, "message": "Invalid Transaction"}), 400
 
-        scriptPubKey = sendCoin.script_publickey(FromAddress)
-        verified = True
+    scriptPubKey = sendCoin.script_publickey(fromAddress)
+    verified = True
 
-        if not TxObj:
-            message = "Invalid Transaction"
+    for index in range(len(TxObj.tx_inp)):
+        if not TxObj.verify_input(index, scriptPubKey):
+            verified = False
+            break
 
-        if isinstance(TxObj, Tx):
-            for index, tx in enumerate(TxObj.tx_inp):
-                if not TxObj.verify_input(index, scriptPubKey):
-                    verified = False
+    if verified:
+        MEMPOOL[TxObj.TxId] = TxObj
+        return jsonify({
+            "ok": True,
+            "message": "Transaction added to Memory Pool",
+            "txId": TxObj.TxId
+        }), 200
 
-            if verified:
-                MEMPOOL[TxObj.TXID] = TxObj
-                message = "Transaction added in memory Pool"
+    return jsonify({"ok": False, "message": "Transaction Verification Failed"}), 400
 
-    return render_template("wallet.html", message=message)
 
 
 def main(utxos, MemPool):

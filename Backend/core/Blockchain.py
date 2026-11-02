@@ -140,10 +140,12 @@ if __name__ == '__main__':
     with Manager() as manager:
         utxos = manager.dict()
         MemPool = manager.dict()
-        web = Process(target=main,args=(utxos,MemPool))
-        web.start()
 
-        blockchain = Blockchain(utxos,MemPool)
+        webapp = Process(target=main, args=(utxos, MemPool, 5000))
+        webapp.start()
+
+        blockchain = Blockchain(utxos, MemPool)
         blockchain.main()
+
 
      
