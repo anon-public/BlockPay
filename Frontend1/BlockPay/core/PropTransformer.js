@@ -2,8 +2,6 @@ export class PropTransformer {
     static parseStyleString(styleString) {
         const styleobj = {}
         const rules = styleString.split(';').filter(Boolean)
-
-
         for (const rule of rules) {
             const [key,value] = rule.split(':')
             if (key && value){
