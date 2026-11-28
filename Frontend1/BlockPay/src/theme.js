@@ -1,2 +1,2 @@
-export const C = { bg: "#0B1220", card: "#131D31", line: "#25324D", text: "#E9EEF8", mute: "#8B9AB6", accent: "#F2A33A", bad: "#E5655B" };
+export const C = { bg: "#283d3b", card: "#324b48", line: "#3f5c58", text: "#ead9d2", mute: "#9eb3b0", accent: "#e07a5f", bad: "#E5655B" };
 export const mono = { fontVariant: ["tabular-nums"] };

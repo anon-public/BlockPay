@@ -12,7 +12,7 @@ export default function SplashOverlay({ onReady, onIntroDone }) {
   useEffect(() => {
     scale.value = withSpring(1, { damping: 10, stiffness: 120 });
     tag.value = withDelay(500, withTiming(1, { duration: 500 }));
-    const t = setTimeout(onIntroDone, INTRO_MS); // fixed duration, no worklet callback needed
+    const t = setTimeout(onIntroDone, INTRO_MS);
     return () => clearTimeout(t);
   }, []);
 
@@ -21,14 +21,14 @@ export default function SplashOverlay({ onReady, onIntroDone }) {
 
   return (
     <Animated.View style={s.wrap} onLayout={onReady} exiting={FadeOut.duration(400)}>
-      <Animated.Image source={require("../assets/icon.png")} style={[s.logo, logoStyle]} />
-      <Animated.Text style={[s.tag, tagStyle]}>Your wallet, your rules</Animated.Text>
+      <Animated.Image source={require("../assets/Logo-dark.png")} style={[s.logo, logoStyle]} resizeMode={"contain"}/>
+      <Animated.Text style={[s.tag, tagStyle]}>BlockPay</Animated.Text>
     </Animated.View>
   );
 }
 
 const s = StyleSheet.create({
-  wrap: { ...StyleSheet.absoluteFillObject, backgroundColor: C.bg, alignItems: "center", justifyContent: "center", zIndex: 99 },
-  logo: { width: 160, height: 160 },
-  tag: { color: C.text, marginTop: 16, fontSize: 16 },
+  wrap: { ...StyleSheet.absoluteFill, backgroundColor: C.bg, alignItems: "center", justifyContent: "center", zIndex: 99 },
+  logo: { width: 160, height: 160},
+  tag: { color: C.text, marginTop: 16, fontSize: 16, fontSize: 24, fontWeight: 600 },
 });

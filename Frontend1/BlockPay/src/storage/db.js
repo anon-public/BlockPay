@@ -1,6 +1,5 @@
 import * as SQLite from "expo-sqlite";
 
-// Append only. Each entry runs once, tracked by PRAGMA user_version.
 const MIGRATIONS = [
   `CREATE TABLE schema_cache (
      screen_key TEXT PRIMARY KEY, xml TEXT NOT NULL, version INTEGER NOT NULL,

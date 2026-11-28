@@ -15,11 +15,10 @@ broker.on("submitTransaction", async (p) => {
   const ac = new AbortController();
   const timer = setTimeout(() => ac.abort(), 8000);
   try {
-    const res = await fetch(`${API}/wallet`, { method: "POST", body: fd, signal: ac.signal });
-    const html = await res.text(); // existing route returns HTML
-    const bad = !res.ok || html.includes("Invalid Transaction");
-    if (!bad) forms.reset(); // clears fields and the saved draft
-    Alert.alert(bad ? "Not sent" : "Sent", bad ? "The node rejected this transaction." : "Transaction added to the memory pool.");
+    const res = await fetch(`${API}/api/send`, { method: "POST", body: fd, signal: ac.signal });
+    const out = await res.json().catch(() => ({ ok: false, message: "Unexpected server reply." }));
+    if (out.ok) forms.reset(); // clears fields and the saved draft
+    Alert.alert(out.ok ? "Sent" : "Not sent", out.message);
   } catch {
     Alert.alert("No connection", "Could not reach the node. Check the server address and that Flask runs on 0.0.0.0.");
   } finally { clearTimeout(timer); }

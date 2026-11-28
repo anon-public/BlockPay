@@ -18,21 +18,20 @@ async function fetchEnvelope(ms) {
 export async function refresh(ms, knownVersion) {
   try {
     const env = await fetchEnvelope(ms);
-    if (!env || (env.minRenderer ?? 0) > RENDERER_VERSION) return false; // app too old for this schema
+    if (!env || (env.minRenderer ?? 0) > RENDERER_VERSION) return false; 
     if (env.version === knownVersion) return true;
-    if (!setSchema(KEY, env.xml)) return false;                          // swaps the live tree
+    if (!setSchema(KEY, env.xml)) return false;                          
     await writeSchema(KEY, env.xml, env.version, RENDERER_VERSION);
     return true;
   } catch { return false; }
 }
 
-// Cache first, then network, then bundled.
 export async function loadSchema() {
   const cached = await readSchema(KEY).catch(() => null);
   if (cached && cached.renderer !== RENDERER_VERSION) {
-    await dropSchema(KEY).catch(() => {});                               // renderer changed: cached XML may not fit
+    await dropSchema(KEY).catch(() => {});                             
   } else if (cached && setSchema(KEY, cached.xml)) {
-    refresh(6000, cached.version);                                       // background revalidate, not awaited
+    refresh(6000, cached.version);                                       
     return "cache";
   }
   if (await refresh(2500)) return "network";

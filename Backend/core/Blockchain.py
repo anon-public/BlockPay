@@ -6,7 +6,7 @@ from Backend.core.BlockHeader import BlockHeader
 from Backend.util.util import Hash256,merkle_root,target_to_bits
 from Backend.core.DB.DB import BlockchainDB
 from Backend.core.Tx import CoinBaseTx
-from Frontend.run import main
+from Frontend1.run import main
 
 
 import time

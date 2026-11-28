@@ -2,27 +2,25 @@
   "expo": {
     "name": "BlockPay",
     "slug": "BlockPay",
+    "scheme": "BlockPay",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/Logo-dark.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#283d3b"
       }
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/Logo-dark.png"
     },
     "plugins": [
        "expo-router",
-      ["expo-splash-screen", {  "root": "./Frontend1" ,"image": "./assets/logo.png", "backgroundColor": "#0B1220", "imageWidth": 160 }],
+      ["expo-splash-screen", {  "root": "./Frontend1" ,"image": "./assets/logo.png", "backgroundColor": "#283d3b", "imageWidth": 160 }],
       "expo-status-bar",
       "expo-router",
       "expo-secure-store"

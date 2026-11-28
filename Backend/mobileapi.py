@@ -1,8 +1,6 @@
-# Add to the existing Flask app: from mobile_api import mobile; app.register_blueprint(mobile)
-# Reuse the existing Manager objects. Do not create new ones here.
-from flask import Blueprint, jsonify
+from flask import Blueprint, current_app, jsonify, request
 
-SCHEMA_VERSION = 1  # bump on every schema change
+SCHEMA_VERSION = 1 
 MIN_RENDERER = 1
 
 mobile = Blueprint("mobile", __name__, url_prefix="/api")
@@ -23,9 +21,28 @@ def schema():
     return jsonify(version=SCHEMA_VERSION, minRenderer=MIN_RENDERER, xml=SCHEMA)
 
 
+@mobile.post("/send")
+def send():
+    payload = request.get_json(silent=True) or request.form
+
+    data = {
+    key: str(payload.get(key, "")).strip()
+    for key in ("fromAddress", "toAddress", "Amount")}
+    if not all(data.values()):
+        return jsonify(ok=False, message="All fields are required."), 400
+    try:
+        if float(data["Amount"]) <= 0:
+            raise ValueError
+    except ValueError:
+        return jsonify(ok=False, message="Amount must be above 0."), 400
+    html = current_app.test_client().post("/wallet", data=data).get_data(as_text=True)
+    if "Invalid Transaction" in html:
+        return jsonify(ok=False, message="The node rejected this transaction."), 400
+    return jsonify(ok=True, message="Transaction added to the memory pool.")
+
+
 @mobile.get("/transactions")
 def transactions():
     # TODO: replace with real data from your chain or mempool objects.
     return jsonify([{"date": "2026/11/22", "amount": 10, "status": "ok"}])
 
-# Run the app with host="0.0.0.0" so the emulator and phone can reach it.

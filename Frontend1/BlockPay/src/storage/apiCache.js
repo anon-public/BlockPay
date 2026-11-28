@@ -10,7 +10,6 @@ export async function writeApi(url, body) {
   await db.runAsync("INSERT OR REPLACE INTO api_cache (url, body, fetched_at) VALUES (?, ?, ?)", url, body, Date.now());
 }
 
-// Eviction: call once per boot, not awaited.
 export async function evictApi(maxAgeMs) {
   const db = await getDb();
   await db.runAsync("DELETE FROM api_cache WHERE fetched_at < ?", Date.now() - maxAgeMs);

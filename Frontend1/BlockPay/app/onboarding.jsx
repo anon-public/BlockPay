@@ -1,5 +1,5 @@
 import { useRef, useState, useCallback } from "react";
-import { View, Text, FlatList, Pressable, useWindowDimensions } from "react-native";
+import { View, Text, FlatList, Pressable, useWindowDimensions,Image } from "react-native";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { completeOnboarding } from "../src/session";
@@ -26,12 +26,11 @@ export default function Onboarding({navigation}) {
     });
     return;
     }
-   try {await completeOnboarding();
-
-    // Return to the entry route.
-    // Boot will determine the next destination.
-    router.replace('/');} catch (error) {
-    console.error('Onboarding completion failed:', error);
+   try {
+    await completeOnboarding();
+    router.replace('/');
+  } 
+  catch (error) {
   }
 
     };
@@ -45,6 +44,14 @@ export default function Onboarding({navigation}) {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
+       <View style = { {marginHorizontal: 16, marginVertical: 10, borderRadius: 12, overflow: 'hidden'}} >
+        <Image 
+        source={require('../assets/logo-banner.png')}
+        style={{ width: '100%',height: '22%' }}
+        resizeMode='none'
+        />
+      </View>
+
       <FlatList
         ref={list} data={SLIDES} horizontal pagingEnabled showsHorizontalScrollIndicator={false}
         keyExtractor={(s) => s.id} renderItem={renderItem}
