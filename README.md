@@ -39,13 +39,13 @@ A Python blockchain simulation with a React Native mobile application. The proje
 
 * Wallet functionality for key generation and management.
 * Transaction creation, input verification, and memory pool management.
-* Block headers, transaction serialization, Merkle root calculation, and proof of work mining.
-* SHA 256 hashing and Bitcoin style HASH160 address implementation.
-* A UTXO based transaction model.
-* Peer to peer node communication and block propagation.
+* Block headers, transaction serialization, Merkle root calculation, and proof-of-work mining.
+* SHA-256 hashing and Bitcoin-style HASH160 address implementation.
+* A UTXO-based transaction model.
+* Peer-to-peer node communication and block propagation.
 * Conflict handling between competing miners or nodes.
 * Multiprocessing to run the Flask service alongside the mining process and share transaction state.
-* A React Native application with XML based dashboard rendering from schema.
+* A React Native application with XML-based dashboard rendering from schema.
 * Local caching for schemas, API data, and user drafts.
 * A Flask API that connects the mobile application to the existing wallet transaction flow.
 
@@ -88,14 +88,14 @@ The blockchain launcher creates shared UTXO and memory pool dictionaries through
 
 * **Blockchain backend:** Python.
 * **API server:** Flask.
-* **Cryptographic operations:** SHA 256, elliptic curve operations, and HASH160 style hashing.
+* **Cryptographic operations:** SHA-256, elliptic curve operations, and HASH160-style hashing.
 * **Parallel execution:** Python multiprocessing and Manager shared objects.
 * **Mobile framework:** React Native.
-* **Mobile tooling:** Expo SDK 58, with Expo `58.0.26`.
-* **UI runtime:** React `19.3.0` and React Native `0.88.1`.
+* **Mobile tooling:** Expo SDK 58, with Expo 58.0.26.
+* **UI runtime:** React 19.3.0 and React Native 0.88.1.
 * **Navigation:** Expo Router.
 * **Language:** JavaScript.
-* **Local key and value storage:** AsyncStorage.
+* **Local key-value storage:** AsyncStorage.
 * **Protected local storage:** Expo SecureStore.
 * **Local database:** Expo SQLite.
 * **Dynamic interface:** XML schema and custom React Native renderer.
@@ -152,27 +152,23 @@ The blockchain launcher creates shared UTXO and memory pool dictionaries through
 
 ## Backend
 
-The backend is written in Python and _demonstrates_ core blockchain operations.
+The backend is written in Python and demonstrates core blockchain operations.
 
 ### Blockchain and consensus simulation
 
 The blockchain implementation includes the following concepts:
 
-* __Core data structures:__ Implements blocks and headers (version, previous block hash, Merkle root, timestamp, target bits, nonce), SHA-256 hashing, transaction serialization, and transaction IDs.
-
-* __Validation & state:__ Tracks available UTXOs, verifies transaction inputs against referenced outputs and locking scripts, and queues unconfirmed transactions in a memory pool.
-
-* __Mining & persistence:__ Supports coinbase creation, fee calculation, Proof-of-Work mining (searching for a valid nonce under the target), and block storage via a database layer.
-
-* __Network simulation:__ Models peer communication, block propagation, and conflict handling.
-
-* __Scope limit:__ Designed to demonstrate blockchain principles; its consensus, networking, storage, and security do not match the production Bitcoin network.
+* **Core data structures:** Implements blocks and headers (version, previous block hash, Merkle root, timestamp, target bits, nonce), SHA-256 hashing, transaction serialization, and transaction IDs.
+* **Validation & state:** Tracks available UTXOs, verifies transaction inputs against referenced outputs and locking scripts, and queues unconfirmed transactions in a memory pool.
+* **Mining & persistence:** Supports coinbase creation, fee calculation, Proof-of-Work mining (searching for a valid nonce under the target), and block storage via a database layer.
+* **Network simulation:** Models peer communication, block propagation, and conflict handling.
+* **Scope limit:** Designed to demonstrate blockchain principles; its consensus, networking, storage, and security do not match the production Bitcoin network.
 
 > The implementation is designed to demonstrate blockchain principles. Its consensus, networking, storage, and security properties should not be assumed to match the full Bitcoin network.
 
 ### Wallet and transaction flow
 
-* __Transaction lifecycle:__ The Client-side SendBTC component builds transactions from sender/receiver addresses, amount, and available UTXOs; the Flask wallet route validates inputs and adds valid transactions to the shared memory pool.
+* __Transaction lifecycle:__ Transaction lifecycle: The Client-side SendBTC component builds transactions from sender/receiver addresses, amount, and available UTXOs; the Flask wallet route validates inputs and adds valid transactions to the shared memory pool.
 
 ### Flask mobile API
 
@@ -224,15 +220,15 @@ The mobile form collects:
 
     **`DXDataGrid:`** Cached tabular data display
 
-* __Version compatibility:__ Compares the app's renderer version against the backend's minimum renderer version to prevent older clients from trying to render unsupported schema elements.
+* __Version compatibility:__ Compares the app’s renderer version against the backend’s minimum renderer version to prevent older clients from trying to render unsupported schema elements.
 
-* __Bundled fallback XML:__ Provides a basic interface when the backend schema cannot be loaded; it must remain compatible with the renderer version shipped in the app.
+*  __Fallback XML:__ Provides a basic interface when the backend schema cannot be loaded; it must remain compatible with the renderer version shipped in the app.
 
 ## Persistence and cache
 
 The frontend uses different storage systems for different kinds of data. Sensitive values, normal preferences, drafts, and API results should not all be stored in the same place.
 
-* **AsyncStorage wrapper:** Simple local key and value persistence for the onboarding flag and JSON drafts.
+* **AsyncStorage wrapper:** Simple local key-value persistence for the onboarding flag and JSON drafts.
 * **Expo SecureStore:** Protected local key and value storage for a future authentication token.
 * **Expo SQLite:** Structured local persistence for the schema cache and API cache.
 
