@@ -14,9 +14,15 @@
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
 
 
-https://github.com/user-attachments/assets/7e9b7d14-e708-4fb0-bdda-77dd0a8ab063
 
 </div>
+
+# Demo
+<div align='center'>
+   
+https://github.com/user-attachments/assets/7e9b7d14-e708-4fb0-bdda-77dd0a8ab063
+</div>
+
 
 # Table of Contents
 
