@@ -1,11 +1,41 @@
-# BlockPay
+
+<div align='center'>
+<img width="165" height="166" alt="Logo-dark" src="https://github.com/user-attachments/assets/6cea67d2-4167-49b1-864a-083414f524ca" />
+
+### BlockPay
+   
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-000000?style=for-the-badge&logo=flask&logoColor=white)
+![React Native](https://img.shields.io/badge/React_Native-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![Expo](https://img.shields.io/badge/Expo-000020?style=for-the-badge&logo=expo&logoColor=white)  \
+![Expo SQLite](https://img.shields.io/badge/Expo_SQLite-000020?style=for-the-badge&logo=sqlite&logoColor=white)
+![Async Storage](https://img.shields.io/badge/Async_Storage-764ABC?style=for-the-badge&logo=react&logoColor=white)
+![XML Schema](https://img.shields.io/badge/XML_Schema-FF6600?style=for-the-badge&logo=xml&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+
+
+https://github.com/user-attachments/assets/7e9b7d14-e708-4fb0-bdda-77dd0a8ab063
+
+</div>
+
+# Table of Contents
+
+1. [Overview](oOverview)
+2. [Main features](#main-features)
+3. [Architecture](#architecture)
+4. [Tech stack](#tech-stack)
+5. [Backend](#backend)
+6. [Frontend](#frontend)
+7. [Setup and run](#setup-and-run)
+9. [Current limitations](#current-limitations)
+
 
 ## Overview
 A Python blockchain simulation with a React Native mobile application. The project combines implementation of core Blockchain concepts with a mobile application that renders its dashboard from XML supplied by a Flask API.
 
 > The project is intended for learning and experimentation. It is not an audited blockchain implementation and should not be used to store real funds or private production keys.
 
-### Main features
+## Main features
 
 * Wallet functionality for key generation and management.
 * Transaction creation, input verification, and memory pool management.
@@ -58,12 +88,11 @@ The blockchain launcher creates shared UTXO and memory pool dictionaries through
 
 * **Blockchain backend:** Python.
 * **API server:** Flask.
-* **Cryptographic operations:** SHA 256, elliptic curve operations, and HASH160 style hashing where implemented.
-* **Blockchain data:** Blocks, block headers, transactions, UTXOs, memory pool, and database layer.
+* **Cryptographic operations:** SHA 256, elliptic curve operations, and HASH160 style hashing.
 * **Parallel execution:** Python multiprocessing and Manager shared objects.
 * **Mobile framework:** React Native.
-* **Mobile tooling:** Expo SDK 58, with Expo `58.0.26` in the current project context.
-* **UI runtime:** React `19.3.0` and React Native `0.88.1` in the current project context.
+* **Mobile tooling:** Expo SDK 58, with Expo `58.0.26`.
+* **UI runtime:** React `19.3.0` and React Native `0.88.1`.
 * **Navigation:** Expo Router.
 * **Language:** JavaScript.
 * **Local key and value storage:** AsyncStorage.
@@ -74,7 +103,6 @@ The blockchain launcher creates shared UTXO and memory pool dictionaries through
 ## Project structure
 
 ```text
-BlockChain_Project/
   BlockChain.py
     Backend/
       core/
@@ -228,22 +256,6 @@ The frontend uses different storage systems for different kinds of data. Sensiti
 ### 1. Start the Python backend
 
 Open a terminal in the directory containing `BlockChain.py`.
-
-Create and activate a Python virtual environment if the project does not already have one:
-
-Open the Python interpreter by running `python`, then execute:
-
-```python
-import venv
-venv.EnvBuilder(with_pip=True).create(".venv")
-```
-
-On Windows PowerShell:
-
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
-
 Install the backend dependencies listed by the project in `requirements.txt`
 
 Start the blockchain application:
@@ -278,22 +290,7 @@ npx expo start
 
 Scan the QR code with Expo Go and test the application.
 
-## Secure storage and authentication status
-
-When authentication is implemented, the expected flow is:
-
-1. The user signs in through a backend authentication endpoint.
-2. The backend validates the credentials and issues a token.
-3. The mobile application stores the returned token using the secure storage utility.
-4. Protected API requests send the token in an authorization header.
-5. The backend verifies the token before allowing protected operations.
-6. Logout clears the token and resets form state and any user specific cached records.
-
-### SecureStore contribution guidance
-
-When adding authentication, use the existing secure storage utility rather than creating a second token storage mechanism. Store only the token returned by the backend. Do not create a hardcoded app wide secret and do not treat a client side value as proof of identity. Add backend token verification before protecting transaction or account endpoints.
-
-## Current limitations and next steps
+## Current limitations
 
 * Authentication is not implemented. SecureStore is prepared for future token storage only.
 * The `/api/transactions` endpoint currently returns sample data. Connect it to the actual memory pool or blockchain database before presenting it as transaction history.
