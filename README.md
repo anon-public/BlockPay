@@ -32,7 +32,7 @@ https://github.com/user-attachments/assets/7e9b7d14-e708-4fb0-bdda-77dd0a8ab063
 4. [Tech stack](#tech-stack)
 5. [Backend](#backend)
 6. [Frontend](#frontend)
-7. [Setup and run](#setup-and-run)
+7. [Getting_Started](#getting-started)
 9. [Current limitations](#current-limitations)
 
 
@@ -47,11 +47,11 @@ A Python blockchain simulation with a React Native mobile application. The proje
 * Transaction creation, input verification, and memory pool management.
 * Block headers, transaction serialization, Merkle root calculation, and proof-of-work mining.
 * SHA-256 hashing and Bitcoin-style HASH160 address implementation.
-* A UTXO-based transaction model.
+* A UTXO based transaction model.
 * Peer-to-peer node communication and block propagation.
 * Conflict handling between competing miners or nodes.
 * Multiprocessing to run the Flask service alongside the mining process and share transaction state.
-* A React Native application with XML-based dashboard rendering from schema.
+* A React Native application with XML based dashboard rendering from schema.
 * Local caching for schemas, API data, and user drafts.
 * A Flask API that connects the mobile application to the existing wallet transaction flow.
 
@@ -168,7 +168,6 @@ The blockchain implementation includes the following concepts:
 * **Validation & state:** Tracks available UTXOs, verifies transaction inputs against referenced outputs and locking scripts, and queues unconfirmed transactions in a memory pool.
 * **Mining & persistence:** Supports coinbase creation, fee calculation, Proof-of-Work mining (searching for a valid nonce under the target), and block storage via a database layer.
 * **Network simulation:** Models peer communication, block propagation, and conflict handling.
-* **Scope limit:** Designed to demonstrate blockchain principles; its consensus, networking, storage, and security do not match the production Bitcoin network.
 
 > The implementation is designed to demonstrate blockchain principles. Its consensus, networking, storage, and security properties should not be assumed to match the full Bitcoin network.
 
@@ -182,15 +181,15 @@ The Flask application exposes mobile endpoints through the mobile Blueprint.
 
 ### `GET /api/schema/dashboard`
 
-Returns the dashboard XML and renderer version information. This endpoint is implemented.
+Returns the dashboard XML and renderer version information.
 
 ### `POST /api/send`
 
-Accepts transaction details and forwards them to the existing wallet flow. The endpoint is implemented, but its route integration should be verified.
+Accepts transaction details and forwards them to the existing wallet flow.
 
 ### `GET /api/transactions`
 
-Returns recent transaction information for the dashboard. The current response is sample data and must be connected to the real memory pool or database.
+Returns recent transaction information for the dashboard.
 
 ## Frontend
 
@@ -228,7 +227,7 @@ The mobile form collects:
 
 * __Version compatibility:__ Compares the app’s renderer version against the backend’s minimum renderer version to prevent older clients from trying to render unsupported schema elements.
 
-*  __Fallback XML:__ Provides a basic interface when the backend schema cannot be loaded; it must remain compatible with the renderer version shipped in the app.
+*  __Fallback XML:__ Provides a basic interface when the backend schema cannot be loaded, while it must remain compatible with the renderer version shipped in the app.
 
 ## Persistence and cache
 
@@ -246,7 +245,7 @@ The frontend uses different storage systems for different kinds of data. Sensiti
 
 * __Offline behaviour:__ Launches after a prior online load use cached schemas and API data where available.
 
-## Setup and run
+## Getting Started
 
 ### Requirements
 
@@ -294,9 +293,7 @@ Scan the QR code with Expo Go and test the application.
 
 ## Current limitations
 
-* Authentication is not implemented. SecureStore is prepared for future token storage only.
-* The `/api/transactions` endpoint currently returns sample data. Connect it to the actual memory pool or blockchain database before presenting it as transaction history.
-* Confirm that the wallet route path matches the path used internally by `/api/send`.
+* Authentication is not implemented.
+* The `/api/transactions` endpoint currently returns sample data.
 * Add a transaction status endpoint so the mobile client can distinguish accepted, mined, and confirmed transactions.
 * Add backend authorization, request limits, and stronger validation before exposing the API beyond local development.
-* Test offline startup, schema version upgrades, draft restoration, and cache expiry on a physical device.
